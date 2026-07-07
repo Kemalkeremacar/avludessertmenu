@@ -88,3 +88,101 @@ export async function updateMenuItemAvailability(
 
   if (error) throw error;
 }
+
+export type CreateMenuItemInput = {
+  id?: string;
+  nameTr: string;
+  nameEn: string;
+  descriptionTr?: string;
+  descriptionEn?: string;
+  price: string;
+  categoryId: string;
+  isPopular?: boolean;
+  isAvailable?: boolean;
+};
+
+function slugifyId(value: string): string {
+  return (
+    value
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/ı/g, "i")
+      .replace(/ğ/g, "g")
+      .replace(/ü/g, "u")
+      .replace(/ş/g, "s")
+      .replace(/ö/g, "o")
+      .replace(/ç/g, "c")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 60) || `item-${Date.now()}`
+  );
+}
+
+function normalizePrice(price: string): string {
+  const trimmed = price.trim();
+  if (!trimmed) return trimmed;
+  return /\btl\b/i.test(trimmed) ? trimmed : `${trimmed} TL`;
+}
+
+function mapMenuItemRow(row: {
+  id: string;
+  name_tr: string;
+  name_en: string;
+  description_tr: string;
+  description_en: string;
+  price: string;
+  category_id: string;
+  image: string | null;
+  tags: string[] | null;
+  is_popular: boolean;
+  is_available: boolean;
+}): MenuItem {
+  return {
+    id: row.id,
+    name: { tr: row.name_tr, en: row.name_en },
+    description: { tr: row.description_tr, en: row.description_en },
+    price: row.price,
+    category: row.category_id,
+    image: row.image ?? undefined,
+    tags: row.tags ?? undefined,
+    isPopular: row.is_popular,
+    isAvailable: row.is_available,
+  };
+}
+
+export async function createMenuItem(
+  input: CreateMenuItemInput
+): Promise<MenuItem> {
+  const nameTr = input.nameTr.trim();
+  const nameEn = input.nameEn.trim();
+  const id = input.id?.trim() || slugifyId(nameTr);
+  const descriptionTr = input.descriptionTr?.trim() || nameTr;
+  const descriptionEn = input.descriptionEn?.trim() || nameEn;
+
+  const { data, error } = await supabase
+    .from("menu_items")
+    .insert({
+      id,
+      name_tr: nameTr,
+      name_en: nameEn,
+      description_tr: descriptionTr,
+      description_en: descriptionEn,
+      price: normalizePrice(input.price),
+      category_id: input.categoryId,
+      is_popular: input.isPopular ?? false,
+      is_available: input.isAvailable ?? true,
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+
+  return mapMenuItemRow(data);
+}
+
+export async function deleteMenuItem(id: string): Promise<void> {
+  const { error } = await supabase.from("menu_items").delete().eq("id", id);
+
+  if (error) throw error;
+}

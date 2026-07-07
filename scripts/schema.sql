@@ -63,6 +63,10 @@ CREATE POLICY "Allow admin insert menu_items"
   ON menu_items FOR INSERT TO authenticated
   WITH CHECK (auth.email() = 'raffikokereci@polat.com');
 
+CREATE POLICY "Allow admin delete menu_items"
+  ON menu_items FOR DELETE TO authenticated
+  USING (auth.email() = 'raffikokereci@polat.com');
+
 CREATE POLICY "Allow admin update categories"
   ON categories FOR UPDATE TO authenticated
   USING (auth.email() = 'raffikokereci@polat.com')
