@@ -26,7 +26,9 @@ export default function AdminLogin() {
     if (isAdmin) {
       navigate("/admin/panel", { replace: true });
     } else {
-      setError("Bu hesap admin yetkisine sahip değil.");
+      setError(
+        "Bu hesap admin yetkisine sahip değil. raffikokereci@polat.com ile giriş yapın."
+      );
       setIsSubmitting(false);
     }
   };

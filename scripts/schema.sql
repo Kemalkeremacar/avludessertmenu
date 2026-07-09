@@ -72,6 +72,14 @@ CREATE POLICY "Allow admin update categories"
   USING (auth.email() = 'raffikokereci@polat.com')
   WITH CHECK (auth.email() = 'raffikokereci@polat.com');
 
+CREATE POLICY "Allow admin insert categories"
+  ON categories FOR INSERT TO authenticated
+  WITH CHECK (auth.email() = 'raffikokereci@polat.com');
+
+CREATE POLICY "Allow admin delete categories"
+  ON categories FOR DELETE TO authenticated
+  USING (auth.email() = 'raffikokereci@polat.com');
+
 CREATE POLICY "Allow admin update cafe_info"
   ON cafe_info FOR UPDATE TO authenticated
   USING (auth.email() = 'raffikokereci@polat.com')

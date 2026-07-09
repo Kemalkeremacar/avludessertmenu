@@ -9,7 +9,7 @@ import { supabase } from "../lib/supabase";
 import type { Session, User } from "@supabase/supabase-js";
 
 const ADMIN_EMAIL =
-  import.meta.env.VITE_ADMIN_EMAIL || "admin@avludessert.com";
+  import.meta.env.VITE_ADMIN_EMAIL || "raffikokereci@polat.com";
 
 type AuthContextValue = {
   user: User | null;
@@ -55,6 +55,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       password,
     });
     const signedInUser = data?.user ?? null;
+    const nextSession = data?.session ?? null;
+
+    if (nextSession) {
+      setSession(nextSession);
+      setUser(signedInUser);
+    }
+
     return {
       error: error ?? undefined,
       user: signedInUser,
