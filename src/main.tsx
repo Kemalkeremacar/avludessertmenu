@@ -1,33 +1,26 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import App from "./App";
 import { LanguageProvider } from "./i18n/LanguageContext";
-import { AuthProvider } from "./admin/AuthContext";
-import AdminLogin from "./admin/AdminLogin";
-import AdminPanel from "./admin/AdminPanel";
-import ProtectedRoute from "./admin/ProtectedRoute";
 import "./index.css";
+
+const MenuPage = lazy(() => import("./menu/MenuPage"));
+const AdminRoutes = lazy(() => import("./AdminRoutes"));
+
+// Avlu fotoğrafı menü kodu inerken yüklenmeye başlasın
+if (window.location.pathname === "/") new Image().src = "/courtyard.webp";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <BrowserRouter>
-      <AuthProvider>
-        <LanguageProvider>
+      <LanguageProvider>
+        <Suspense fallback={null}>
           <Routes>
-            <Route path="/" element={<App />} />
-            <Route path="/admin" element={<AdminLogin />} />
-            <Route
-              path="/admin/panel"
-              element={
-                <ProtectedRoute>
-                  <AdminPanel />
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/" element={<MenuPage />} />
+            <Route path="/admin/*" element={<AdminRoutes />} />
           </Routes>
-        </LanguageProvider>
-      </AuthProvider>
+        </Suspense>
+      </LanguageProvider>
     </BrowserRouter>
   </React.StrictMode>
 );
